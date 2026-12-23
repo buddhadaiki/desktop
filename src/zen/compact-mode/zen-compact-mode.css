@@ -55,3 +55,15 @@
 %include toolbar.inc.css
   }
 }
+
+/* DOM fullscreen only collapses the sidebar. Keep it off-screen too, so it
+ * doesn't slide out from under the cursor when leaving fullscreen. */
+@media -moz-pref('zen.view.compact.hide-tabbar') or -moz-pref('zen.view.use-single-toolbar') {
+  :root[zen-compact-mode='true'][inDOMFullscreen='true']:not([customizing]) #navigator-toolbox {
+    translate: -100%;
+
+    &[zen-right-side='true'] {
+      translate: 100%;
+    }
+  }
+}
