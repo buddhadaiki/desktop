@@ -1,8 +1,8 @@
 diff --git a/browser/base/content/nsContextMenu.sys.mjs b/browser/base/content/nsContextMenu.sys.mjs
-index a9173d534626f18adcbfe570cbcdc0cd929cc31d..e09340242048a21ce6b3bd4d26bedc606354235e 100644
+index 78158d0e07d04827f0f2e843367fb4c92633cf85..4854923cded6c2c612de684bc454388a743d3ee3 100644
 --- a/browser/base/content/nsContextMenu.sys.mjs
 +++ b/browser/base/content/nsContextMenu.sys.mjs
-@@ -373,6 +373,9 @@ export class nsContextMenu {
+@@ -413,6 +413,9 @@ export class nsContextMenu {
      this.initTextFragmentItems();
      this.pdfjsContextMenu.initItems();
  
@@ -12,3 +12,13 @@ index a9173d534626f18adcbfe570cbcdc0cd929cc31d..e09340242048a21ce6b3bd4d26bedc60
      this.showHideSeparators(aXulMenu);
      if (!aXulMenu.showHideSeparators) {
        // Set the showHideSeparators function on the menu itself so that
+@@ -521,7 +524,8 @@ export class nsContextMenu {
+ 
+       document.l10n.setAttributes(
+         item,
+-        "main-context-menu-open-link-in-container-tab",
++        // A container that no longer exists has no name to show.
++        label ? "main-context-menu-open-link-in-container-tab" : "main-context-menu-open-link-new-tab",
+         {
+           containerName: label,
+         }
