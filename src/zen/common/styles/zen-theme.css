@@ -239,6 +239,9 @@
     --zen-main-browser-background: color-mix(in srgb, rgb(11, 10, 11) 90%, var(--zen-themed-toolbar-bg-transparent));
     --zen-main-browser-background-toolbar: var(--zen-main-browser-background);
     --zen-primary-color: rgb(11, 10, 11) !important;
+    /* ZenGradientGenerator doesn't run here, and without this the selected urlbar row
+     * falls back to the system accent color */
+    --zen-theme-shaded-dark: rgb(55, 54, 55);
     /* Make sure its in sync with getToolbarColor */
     --toolbox-textcolor: rgba(255, 255, 255, 0.8) !important;
     --toolbar-color-scheme: dark !important;
