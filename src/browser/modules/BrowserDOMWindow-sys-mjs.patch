@@ -1,8 +1,25 @@
 diff --git a/browser/modules/BrowserDOMWindow.sys.mjs b/browser/modules/BrowserDOMWindow.sys.mjs
-index 62086f2eecd602db7e71ae88f1154feca93cb011..23547a5579e3864a507b92903808d89e31a8fe99 100644
+index 62086f2eecd602db7e71ae88f1154feca93cb011..c39198f99045a5c52445d61347ea3fa5aa707aa6 100644
 --- a/browser/modules/BrowserDOMWindow.sys.mjs
 +++ b/browser/modules/BrowserDOMWindow.sys.mjs
-@@ -455,7 +455,7 @@ export class BrowserDOMWindow {
+@@ -343,7 +343,7 @@ export class BrowserDOMWindow {
+             extraOptions.setPropertyAsBool("forceAllowDataURI", true);
+           }
+ 
+-          this.win.openDialog(
++          const newWin = this.win.openDialog(
+             AppConstants.BROWSER_CHROME_URL,
+             "_blank",
+             features,
+@@ -361,6 +361,7 @@ export class BrowserDOMWindow {
+             aPolicyContainer,
+             aOpenWindowInfo
+           );
++          newWin._zenStartupSyncFlag = !(isExternal && this.win.gZenSpaceRoutingManager.isExternalUriRoutedToSpace(url)) && Services.prefs.getBoolPref("zen.window-sync.open-link-in-new-unsynced-window") ? "unsynced" : "synced";
+           // At this point, the new browser window is just starting to load, and
+           // hasn't created the content <browser> that we should return.
+           // If the caller of this function is originating in C++, they can pass a
+@@ -455,7 +456,7 @@ export class BrowserDOMWindow {
      // Passing a null-URI to only create the content window,
      // and pass true for aSkipLoad to prevent loading of
      // about:blank
@@ -11,7 +28,7 @@ index 62086f2eecd602db7e71ae88f1154feca93cb011..23547a5579e3864a507b92903808d89e
        null,
        aParams,
        aWhere,
-@@ -463,6 +463,10 @@ export class BrowserDOMWindow {
+@@ -463,6 +464,10 @@ export class BrowserDOMWindow {
        aName,
        true
      );

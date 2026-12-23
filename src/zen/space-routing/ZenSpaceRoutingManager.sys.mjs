@@ -238,6 +238,21 @@ class nsZenSpaceRoutingManager {
   }
 
   /**
+   * Whether a link from another application is configured to land in a space.
+   * A window opened for it has to be synced, as other windows don't have the
+   * user's spaces.
+   *
+   * @param {string|null} uriString - The URI about to be opened
+   * @returns {boolean} True when the URI is routed to a space
+   */
+  isExternalUriRoutedToSpace(uriString) {
+    return (
+      !!uriString &&
+      this.#isSpaceRoute(this.routeUri(uriString, { fromExternal: true }))
+    );
+  }
+
+  /**
    * Picks the browser window an externally opened URI should be handed to.
    *
    * @param {nsIURI} uri - The URI about to be opened
