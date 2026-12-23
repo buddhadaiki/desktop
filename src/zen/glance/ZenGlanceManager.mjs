@@ -633,6 +633,14 @@ class nsZenGlanceManager extends nsZenDOMOperatedFeature {
         this.contentWrapper.style.opacity = 0;
         data.elementData = await this.#getElementPreviewData(data);
       }
+      if (!this.#currentGlanceID) {
+        // Another tab was selected while the preview was being captured. There
+        // is nothing to animate anymore, but the glance must not be left
+        // marked as opening, as it could never be expanded or closed.
+        this.contentWrapper.style.opacity = "";
+        this.#finalizeGlanceOpening(null, browserElement, resolve);
+        return;
+      }
       this.#glances.get(this.#currentGlanceID).elementData = data.elementData;
       this.#executeGlanceAnimation(data, browserElement, resolve);
     });
@@ -1082,7 +1090,7 @@ class nsZenGlanceManager extends nsZenDOMOperatedFeature {
 
     gBrowser.tabContainer._invalidateCachedTabs();
     this.#setAnimationState(false);
-    this.#currentTab.dispatchEvent(new Event("GlanceOpen", { bubbles: true }));
+    this.#currentTab?.dispatchEvent(new Event("GlanceOpen", { bubbles: true }));
     resolve(this.#currentTab);
   }
 
@@ -1867,13 +1875,14 @@ class nsZenGlanceManager extends nsZenDOMOperatedFeature {
   }
 
   /**
-   * Fully open glance (convert to regular tab)
+   * Fully open glance (convert to regular tab). Ignored while the glance is
+   * still opening, since the parent's styles can't be restored until then.
    *
    * @param {object} options - Options for full opening
    * @param {boolean} options.forSplit - Whether this is for split view
    */
   async fullyOpenGlance({ forSplit = false } = {}) {
-    if (!this.#currentGlanceID || !this.#currentTab) {
+    if (!this.#currentGlanceID || !this.#currentTab || this.animatingOpen) {
       return;
     }
 
@@ -2061,7 +2070,7 @@ class nsZenGlanceManager extends nsZenDOMOperatedFeature {
    * Split the current glance into a split view
    */
   async splitGlance() {
-    if (!this.#currentGlanceID) {
+    if (!this.#currentGlanceID || this.animatingOpen) {
       return;
     }
 
