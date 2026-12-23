@@ -3838,7 +3838,7 @@ class nsZenWorkspaces {
     }
   }
 
-  fixTabInsertLocation(tab) {
+  fixTabInsertLocation(tab, itemAfter, tabGroup) {
     if (tab.hasAttribute("zen-essential")) {
       // Essential tabs should always be inserted at the end of the essentials section
       const essentialsSection = this.getEssentialsSection(tab);
@@ -3849,10 +3849,22 @@ class nsZenWorkspaces {
         essentialsSection.appendChild(target);
       }
     } else if (tab.pinned) {
-      // Pinned tabs should always be inserted at the end of the pinned tabs container
       const pinnedContainer = this.pinnedTabsContainer;
-      if (pinnedContainer) {
-        pinnedContainer.insertBefore(tab, pinnedContainer.lastChild);
+      // Tabbrowser placed the tab before `itemAfter` or inside `tabGroup`, keep
+      // it there unless that put it in a folder or split view it isn't part of.
+      const isPlaced =
+        pinnedContainer?.contains(tab) &&
+        (itemAfter || tabGroup) &&
+        tab.group == tabGroup;
+      if (pinnedContainer && !isPlaced) {
+        // Without a position, pinned tabs go at the end of the section. The tab
+        // itself may be the last child here, so look for the separator instead.
+        pinnedContainer.insertBefore(
+          tab,
+          pinnedContainer.querySelector(
+            ":scope > .pinned-tabs-container-separator"
+          )
+        );
       }
     }
   }
