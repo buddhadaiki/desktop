@@ -28,6 +28,9 @@ export class nsZenUrlbarController {
   #lastSearch = "";
   #clearTimeout = null;
   #lastTab = null;
+  // What was typed in the tab the URL bar session opened on, and whether
+  // that tab was empty.
+  #typedInLastTab = null;
   #openedOnTab = null;
   #sessionCounter = 0;
   #owner = null;
@@ -256,6 +259,8 @@ export class nsZenUrlbarController {
       this.#clearTimeout = null;
     }
 
+    // A session superseded before its close ran still has its text to give back.
+    this.#restoreTypedInLastTab();
     this.#lastTab = gBrowser.selectedTab;
     if (!this.#lastTab) {
       console.warn("No selected tab found when creating new tab");
@@ -267,6 +272,16 @@ export class nsZenUrlbarController {
     }
 
     this.#prevUrlbarLabel = gURLBar._untrimmedValue || "";
+    const { linkedBrowser } = this.#lastTab;
+    this.#typedInLastTab = {
+      tab: this.#lastTab,
+      // While a page loads, the typed value is the address being loaded, which
+      // goes stale once the load finishes. Only keep what the user typed.
+      value: linkedBrowser.didStartLoadSinceLastUserTyping?.()
+        ? null
+        : linkedBrowser.userTypedValue,
+      wasEmpty: this.#lastTab.isEmpty,
+    };
 
     // A new tab starts from a clean urlbar: drop any one-off search mode
     // (e.g. the Tabs "%" filter) left over from searching in the previous
@@ -314,6 +329,33 @@ export class nsZenUrlbarController {
   #clearSessionData() {
     this.#prevUrlbarLabel = null;
     this.#lastSearch = "";
+  }
+
+  /**
+   * Gives the tab the session opened on the text that was typed in it before,
+   * since the session shares that tab's typed value.
+   *
+   * @param {boolean} [onElementPicked] - Closing because a result was picked.
+   */
+  #restoreTypedInLastTab(onElementPicked = false) {
+    const { tab, value, wasEmpty } = this.#typedInLastTab ?? {};
+    this.#typedInLastTab = null;
+    // An unloaded tab has no browser to take the value.
+    if (!tab?.linkedPanel || tab.closing) {
+      return;
+    }
+    // Don't cover a picked result that loads in this tab, as it does when the
+    // tab is empty. Otherwise picking reverts the typed value.
+    if (
+      onElementPicked &&
+      (wasEmpty || tab.linkedBrowser.userTypedValue !== null)
+    ) {
+      return;
+    }
+    tab.linkedBrowser.userTypedValue = value || null;
+    if (tab.selected) {
+      gURLBar.setURI({ dueToTabSwitch: true });
+    }
   }
 
   /**
@@ -405,8 +447,10 @@ export class nsZenUrlbarController {
 
           gURLBar.view.close({ elementPicked: onElementPicked });
           gURLBar.updateTextOverflow();
+          // Closing the view can revert the URL bar, so wait until it's closed.
+          this.#restoreTypedInLastTab(onElementPicked);
 
-          if (onElementPicked && onSwitch) {
+          if (onSwitch) {
             gURLBar.setURI({ dueToTabSwitch: onSwitch });
           }
 
@@ -427,6 +471,7 @@ export class nsZenUrlbarController {
         }, 0);
       } else if (this.isOwner(closeSeq)) {
         this.#owner = null;
+        this.#restoreTypedInLastTab(onElementPicked);
       }
     }, 0);
   }
