@@ -1015,6 +1015,22 @@ zen-library {
     --zen-tab-button-line-rotation: 45deg;
     --zen-tab-button-line-length: 15px;
   }
+
+  /* Unlike a filled box, a border always covers a whole number of device pixels, so the
+   * line keeps its thickness when the button isn't aligned to them, as in compact mode */
+  @media not (-moz-pref("zen.pinned-tab-manager.close-shortcut-behavior", "close")) {
+    &::before,
+    &::after {
+      height: 0;
+      border-top: var(--zen-size-1-5) solid currentColor;
+      background: none;
+
+      /* Would be rounded down to a single pixel */
+      @media (resolution < 1.5dppx) {
+        border-top-width: 2px;
+      }
+    }
+  }
 }
 
 @starting-style {
