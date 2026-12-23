@@ -68,6 +68,21 @@
   opacity: var(--zen-opacity-40);
   pointer-events: none;
   z-index: 2;
+
+  /* In Responsive Design Mode the browser only covers one cell of the stack's
+   * grid. Keep this in sync with responsive-browser.css. */
+  .browserContainer.responsive-mode > .browserStack > & {
+    position: relative;
+    grid-column: center-align;
+    grid-row: margin-top-offset;
+    transform-origin: 50% 0;
+    transform: scale(var(--rdm-zoom));
+  }
+
+  .browserContainer.responsive-mode.left-aligned > .browserStack > & {
+    grid-column: left-align;
+    transform-origin: 0 0;
+  }
 }
 
 browser[zen-pseudo-hidden="true"] {
